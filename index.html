@@ -3587,6 +3587,14 @@ function fc(){
     f.teslaV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (1 Dec 2026): Gem on minimum payments for now. Balance $7,813.79,
+  // minimum $333.91 due 19 Dec, paid from the 16 Dec pay, then monthly.
+  if(!f.gemMinV1 && Array.isArray(f.cards)){
+    const g=f.cards.find(c=>/gem/i.test(c.name||''));
+    if(g){ g.balance=7813.79; g.asOf='2026-12-02'; g.payment=333.91; g.every='Monthly'; g.start='2026-12-16'; }
+    f.gemMinV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   return f;
 }
 const fcNum=v=>{ const n=Number(v); return isFinite(n)?n:0; };
