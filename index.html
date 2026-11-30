@@ -3567,6 +3567,26 @@ function fc(){
     f.tonoFixV2=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (1 Dec 2026): Tesla bought on a car loan, settling 2 Dec.
+  // $350 fortnightly from 2 Dec, insurance $140 monthly from 2 Dec, transfer and
+  // stamp duty about $1,000 ($3 per $100 on $32k, plus fee) within 14 days. Friends paused until 13 Jan 2027,
+  // once the Afterpay orders are finished.
+  if(!f.teslaV1 && Array.isArray(f.recurring)){
+    f.recurring=f.recurring.filter(r=>!/^(car loan|car insurance)/i.test(r.name||''));
+    f.recurring.push({name:'Car loan',amount:350,every:'Fortnightly',date:'2026-12-02',until:'',type:'Bill'});
+    f.recurring.push({name:'Car insurance',amount:140,every:'Monthly',date:'2026-12-02',until:'',type:'Bill'});
+    f.oneOffs=(f.oneOffs||[]).filter(o=>!/transfer/i.test(o.name||''));
+    f.oneOffs.push({name:'Transfer + stamp duty',amount:1000,date:'2026-12-16'});
+    const t=(f.friends||[]).find(x=>/^tono/i.test(x.name||''));
+    const paidLater=(f.oneOffs||[]).filter(o=>/^tono/i.test(o.name||'') && o.date>='2026-12-02').reduce((s,o)=>s+Number(o.amount||0),0);
+    if(t) t.amount=Math.round((Number(t.amount||0)+paidLater)*100)/100;
+    f.oneOffs=f.oneOffs.filter(o=>!(/^tono/i.test(o.name||'') && o.date>='2026-12-02'));
+    const mg=(f.friends||[]).find(x=>/^miguel/i.test(x.name||''));
+    if(mg && Math.abs(mg.amount-1000)<0.01 && mg.start && mg.start<'2026-11-01') mg.amount=500; // $500 already paid in Oct
+    (f.friends||[]).forEach(x=>{ if(!x.start || x.start<'2027-01-13') x.start='2027-01-13'; });
+    f.teslaV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   return f;
 }
 const fcNum=v=>{ const n=Number(v); return isFinite(n)?n:0; };
