@@ -3603,6 +3603,14 @@ function fc(){
     f.carLoanV2=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (1 Dec 2026): car loan $785 a month with a 20% balloon, about
+  // $392.50 a fortnight from 16 Dec.
+  if(!f.carLoanV3 && Array.isArray(f.recurring)){
+    const r=f.recurring.find(x=>/^car loan/i.test(x.name||''));
+    if(r){ r.amount=392.5; r.date='2026-12-16'; }
+    f.carLoanV3=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
