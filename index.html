@@ -3595,6 +3595,14 @@ function fc(){
     f.gemMinV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (1 Dec 2026): car loan is $750 a month, $375 a fortnight, first
+  // payment 16 Dec.
+  if(!f.carLoanV2 && Array.isArray(f.recurring)){
+    const r=f.recurring.find(x=>/^car loan/i.test(x.name||''));
+    if(r){ r.amount=375; r.date='2026-12-16'; }
+    f.carLoanV2=true;
+    setTimeout(()=>saveStore(),0);
+  }
   return f;
 }
 const fcNum=v=>{ const n=Number(v); return isFinite(n)?n:0; };
