@@ -3618,6 +3618,16 @@ function fc(){
     f.carLoanV4=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (2 Dec 2026): TPG and Flip cancelled, moved to amaysim. Mobile $40
+  // monthly from 25 Dec; nbn $30 monthly from 26 Dec for 5 months, then $60.
+  if(!f.amaysimV1 && Array.isArray(f.recurring)){
+    f.recurring=f.recurring.filter(r=>!/^(tpg|flip|amaysim)/i.test(r.name||''));
+    f.recurring.push({name:'amaysim mobile',amount:40,every:'Monthly',date:'2026-12-25',until:'',type:'Bill'});
+    f.recurring.push({name:'amaysim nbn',amount:30,every:'Monthly',date:'2026-12-26',until:'2027-04-26',type:'Bill'});
+    f.recurring.push({name:'amaysim nbn',amount:60,every:'Monthly',date:'2027-05-26',until:'',type:'Bill'});
+    f.amaysimV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
