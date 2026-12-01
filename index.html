@@ -3636,6 +3636,22 @@ function fc(){
     f.carInsV2=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (2 Dec 2026): Gerardo is sorting the transfer and stamp duty
+  // himself, so it and the money kept aside for it come out of the forecast.
+  if(!f.noDutyV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/transfer|stamp duty|keep aside|kept aside/i.test(o.name||''));
+    f.noDutyV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (2 Dec 2026): 16 Dec is short (first car loan + Gem minimum), so
+  // carry $300 of the 2 Dec spare forward instead of an extra Mastercard payment.
+  if(!f.carryV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/carry to 16 dec|carried from 2 dec/i.test(o.name||''));
+    f.oneOffs.push({name:'Carry to 16 Dec',amount:300,date:'2026-12-02'});
+    f.oneOffs.push({name:'Carried from 2 Dec',amount:-300,date:'2026-12-16'});
+    f.carryV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
