@@ -3661,6 +3661,14 @@ function fc(){
     f.icloudV3=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (4 Dec 2026): Rafa comes first. Whenever there's money above the
+  // $600, it goes to Rafa (up to €300 a fortnight) before anyone else.
+  if(!f.rafaFirstV1 && Array.isArray(f.friends)){
+    const r=f.friends.find(x=>/^rafa/i.test(x.name||''));
+    if(r){ r.first=true; r.start='2026-12-16'; }
+    f.rafaFirstV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
@@ -3717,7 +3725,7 @@ function fcSimulate(plan){
     paidOff:null, interestTotal:0}));
   const friends=(plan.friends||[]).map((f,i)=>({i, name:f.name||'Friend '+(i+1), note:f.note||'',
     rem:fcNum(f.amount), asOf:f.asOf?parseDate(f.asOf):first, live:false,
-    cap:fcNum(f.cap)||250, start:f.start?parseDate(f.start):first, parallel:!!f.parallel, paidOff:null}));
+    cap:fcNum(f.cap)||250, start:f.start?parseDate(f.start):first, parallel:!!f.parallel, first:!!f.first, paidOff:null}));
 
   let savedTotal=0;
   const savedByYear={};
@@ -3765,15 +3773,18 @@ function fcSimulate(plan){
     let left=income-bills-cardPays;
     let room=left-minPocket, friendPays=0;
     const payFriend=f=>{
-      const amt=Math.min(f.cap, f.rem);
+      let amt=Math.min(f.cap, f.rem);
+      // A 'first' friend takes whatever fits (in $50 steps) before anyone else.
+      if(f.first && amt>room+0.005){ amt=Math.min(f.rem, Math.floor(Math.max(0,room)/50)*50); if(amt<50 && amt<f.rem) return false; }
       if(amt<=0 || amt>room+0.005) return false;
       f.rem=fcRound(f.rem-amt); room-=amt; friendPays+=amt;
       lines.push({g:'Friends', name:f.name, amt, d:p, note:f.rem<=0?'final':''});
       if(f.rem<=0) f.paidOff=new Date(p);
       return true;
     };
-    friends.filter(f=>f.parallel && f.live && f.rem>0 && f.start<=end).forEach(payFriend);
-    for(const f of friends.filter(f=>!f.parallel && f.live)){
+    friends.filter(f=>f.first && f.live && f.rem>0 && f.start<=end).forEach(payFriend);
+    friends.filter(f=>!f.first && f.parallel && f.live && f.rem>0 && f.start<=end).forEach(payFriend);
+    for(const f of friends.filter(f=>!f.parallel && !f.first && f.live)){
       if(f.rem<=0) continue;
       if(f.start>end) break;
       if(!payFriend(f) || f.rem>0) break;
