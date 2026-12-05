@@ -3669,6 +3669,17 @@ function fc(){
     f.rafaFirstV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (5 Dec 2026): exact Afterpay orders from the app (iPhone separate).
+  // 16 Dec $285.66 + Scorptec 23 Dec $84.50; 30 Dec $285.65 + Scorptec 6 Jan
+  // $84.50; 13 Jan $42.65 (last).
+  if(!f.afterpayV1205 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!(/^afterpay/i.test(o.name||'') && !/iphone/i.test(o.name||'') && o.date>='2026-12-03'));
+    f.oneOffs.push({name:'Afterpay',amount:370.16,date:'2026-12-16'});
+    f.oneOffs.push({name:'Afterpay',amount:370.15,date:'2026-12-30'});
+    f.oneOffs.push({name:'Afterpay (final)',amount:42.65,date:'2027-01-13'});
+    f.afterpayV1205=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
