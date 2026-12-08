@@ -3702,6 +3702,16 @@ function fc(){
     f.noCarryV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (8 Dec 2026): Tesla rego expires 17 Jan 2027. 6 months rego +
+  // CTP, roughly $650 ($84 fee + $596 tax halved, less $50 discount, plus
+  // ~$350 green slip), paid from the 13 Jan pay. Then again in July.
+  if(!f.teslaRegoV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/tesla rego/i.test(o.name||''));
+    f.oneOffs.push({name:'Tesla rego + CTP (6 months)',amount:650,date:'2027-01-13'});
+    f.oneOffs.push({name:'Tesla rego + CTP (6 months)',amount:700,date:'2027-07-14'});
+    f.teslaRegoV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
