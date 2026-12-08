@@ -3719,6 +3719,14 @@ function fc(){
     f.friendsFebV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (8 Dec 2026): on the pays where the Gem minimum comes out (16 Dec,
+  // 13 Jan), Mastercard gets only its minimum (about $170) instead of $300.
+  if(!f.mcMinV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/mastercard at minimum/i.test(o.name||''));
+    ['2026-12-16','2027-01-13'].forEach(d=>f.oneOffs.push({name:'Mastercard at minimum (≈$170)',amount:-130,date:d}));
+    f.mcMinV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
