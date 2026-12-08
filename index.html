@@ -3712,6 +3712,13 @@ function fc(){
     f.teslaRegoV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (8 Dec 2026): no friends until late Feb 2027. Spare money before
+  // then stays as savings for tight fortnights.
+  if(!f.friendsFebV1 && Array.isArray(f.friends)){
+    f.friends.forEach(x=>{ if(!x.start || x.start<'2027-02-24') x.start='2027-02-24'; });
+    f.friendsFebV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
