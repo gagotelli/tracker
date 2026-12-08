@@ -3695,6 +3695,13 @@ function fc(){
     f.rafaJanV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (8 Dec 2026): the $300 carried from 2 Dec is spent, nothing kept
+  // aside for 16 Dec.
+  if(!f.noCarryV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/carry to 16 dec|carried from 2 dec/i.test(o.name||''));
+    f.noCarryV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
