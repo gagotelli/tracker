@@ -3727,6 +3727,38 @@ function fc(){
     f.mcMinV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (8 Dec 2026): Afterpay orders paused, restarting 27 Jan. The same
+  // instalments move 6 weeks later: 27 Jan $370.16, 10 Feb $370.15, 24 Feb
+  // $42.65. iPhone stays monthly on the 8th.
+  if(!f.afterpayPauseV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!(/^afterpay/i.test(o.name||'') && !/iphone/i.test(o.name||'') && o.date>='2026-12-03'));
+    f.oneOffs.push({name:'Afterpay',amount:370.16,date:'2027-01-27'});
+    f.oneOffs.push({name:'Afterpay',amount:370.15,date:'2027-02-10'});
+    f.oneOffs.push({name:'Afterpay (final)',amount:42.65,date:'2027-02-24'});
+    f.afterpayPauseV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (8 Dec 2026): with Afterpay paused, 16 Dec can pay Mastercard the
+  // full $300 again, and 30 Dec's spare ($350) is kept for 13 Jan (rego).
+  if(!f.carryJanV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!(/mastercard at minimum/i.test(o.name||'') && o.date==='2026-12-16'));
+    f.oneOffs=f.oneOffs.filter(o=>!/carry to 13 jan|carried from 30 dec/i.test(o.name||''));
+    f.oneOffs.push({name:'Carry to 13 Jan',amount:350,date:'2026-12-30'});
+    f.oneOffs.push({name:'Carried from 30 Dec',amount:-350,date:'2027-01-13'});
+    f.carryJanV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (8 Dec 2026): transfer + stamp duty paid from the 16 Dec pay now
+  // that Afterpay is paused (about $1,000: $960 duty on $32k plus the fee),
+  // with Mastercard back at its minimum that pay.
+  if(!f.dutyDecV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/transfer|stamp duty/i.test(o.name||''));
+    f.oneOffs.push({name:'Transfer + stamp duty',amount:1000,date:'2026-12-16'});
+    if(!f.oneOffs.some(o=>/mastercard at minimum/i.test(o.name||'') && o.date==='2026-12-16'))
+      f.oneOffs.push({name:'Mastercard at minimum (≈$170)',amount:-130,date:'2026-12-16'});
+    f.dutyDecV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
