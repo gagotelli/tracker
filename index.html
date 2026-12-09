@@ -3759,6 +3759,13 @@ function fc(){
     f.dutyDecV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (10 Dec 2026): stamp duty is $620.
+  if(!f.duty620V1 && Array.isArray(f.oneOffs)){
+    const d=f.oneOffs.find(o=>/stamp duty/i.test(o.name||''));
+    if(d){ d.amount=620; d.name='Transfer + stamp duty'; }
+    f.duty620V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
