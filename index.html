@@ -3766,6 +3766,14 @@ function fc(){
     f.duty620V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (10 Dec 2026): $114 of the Gem minimum already paid on 2 Dec, so
+  // only $219.91 is left to pay by 19 Dec.
+  if(!f.gemPart114V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/gem.*already paid/i.test(o.name||''));
+    f.oneOffs.push({name:'Gem $114 already paid 2 Dec',amount:-114,date:'2026-12-16'});
+    f.gemPart114V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
