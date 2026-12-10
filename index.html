@@ -3821,6 +3821,23 @@ function fc(){
     f.carryJan150V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (10 Dec 2026): iPhone Afterpay suspended until 27 Jan 2027, then
+  // monthly on the 27th (the 8 Jan payment is skipped).
+  if(!f.iphonePauseV1 && Array.isArray(f.recurring)){
+    const r=f.recurring.find(x=>/iphone/i.test(x.name||''));
+    if(r){ r.date='2027-01-27'; if(r.until) r.until='2028-10-27'; }
+    f.iphonePauseV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (10 Dec 2026): keep $100 of the 30 Dec spare for 27 Jan, when
+  // Afterpay restarts.
+  if(!f.carry27JanV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/carry to 27 jan|carried to 27 jan/i.test(o.name||''));
+    f.oneOffs.push({name:'Carry to 27 Jan',amount:100,date:'2026-12-30'});
+    f.oneOffs.push({name:'Carried from 30 Dec (for 27 Jan)',amount:-100,date:'2027-01-27'});
+    f.carry27JanV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
