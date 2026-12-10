@@ -3801,6 +3801,26 @@ function fc(){
     f.cardBalV1210=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (10 Dec 2026): cards at $200 each a fortnight. Mastercard $200 from
+  // 16 Dec; Gem pays the rest of December's minimum ($219.91) on 16 Dec, then
+  // $200 every fortnight from 30 Dec.
+  if(!f.cards200V1 && Array.isArray(f.cards)){
+    const m=f.cards.find(c=>/master/i.test(c.name||''));
+    if(m){ m.payment=200; m.every='Fortnightly'; m.start='2026-12-16'; }
+    const g=f.cards.find(c=>/gem/i.test(c.name||''));
+    if(g){ g.payment=200; g.every='Fortnightly'; g.start='2026-12-30'; }
+    f.oneOffs=(f.oneOffs||[]).filter(o=>!/mastercard at minimum|gem .*already paid|gem minimum \(rest/i.test(o.name||''));
+    f.oneOffs.push({name:'Gem minimum (rest, due 19 Dec)',amount:219.91,date:'2026-12-16'});
+    f.cards200V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (10 Dec 2026): with Gem at $200, 13 Jan only needs $150 carried
+  // from 30 Dec.
+  if(!f.carryJan150V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.forEach(o=>{ if(/^carry to 13 jan/i.test(o.name||'')) o.amount=150; if(/^carried from 30 dec/i.test(o.name||'')) o.amount=-150; });
+    f.carryJan150V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
