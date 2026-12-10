@@ -3774,6 +3774,22 @@ function fc(){
     f.gemPart114V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (10 Dec 2026): from 24 Feb, $100 every pay goes to savings first
+  // (before friends) until the buffer reaches $1,000. Friends get the rest.
+  if(!f.savBufferV1 && Array.isArray(f.recurring)){
+    f.recurring=f.recurring.filter(r=>r.type!=='Savings');
+    f.recurring.push({name:'Savings buffer',amount:100,every:'Fortnightly',date:'2027-02-24',until:'',type:'Savings',first:true,upTo:1000});
+    f.savBufferV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (10 Dec 2026): Rafa gets up to €150 (≈ $245) a fortnight when it
+  // fits, still first in line after the savings buffer.
+  if(!f.rafa150V1 && Array.isArray(f.friends)){
+    const r=f.friends.find(x=>/^rafa/i.test(x.name||''));
+    if(r){ r.cap=245; r.note='€1,000, sent as up to €150 a fortnight'; }
+    f.rafa150V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
@@ -3816,6 +3832,7 @@ function fcDueIn(item,from,to){
 
 // Runs the whole plan. Pure: reads the plan, returns rows, touches nothing.
 function fcSimulate(plan){
+  const firstSaved=new Map(); // running total per 'savings first' item
   const rows=[];
   if(!plan.firstPay.date) return {rows, milestones:[]};
   const first=parseDate(plan.firstPay.date);
@@ -3850,7 +3867,7 @@ function fcSimulate(plan){
     (plan.recurring||[]).forEach(r=>{
       fcDueIn(r,p,end).forEach(d=>{
         const amt=fcNum(r.amount);
-        if(r.type==='Savings') savingsPlanned.push({name:r.name||'Savings', amt, d});
+        if(r.type==='Savings') savingsPlanned.push({name:r.name||'Savings', amt, d, first:!!r.first, upTo:fcNum(r.upTo)||0, key:r});
         else { bills+=amt; lines.push({g:'Bills', name:r.name||'Bill', amt, d}); }
       });
     });
@@ -3877,6 +3894,17 @@ function fcSimulate(plan){
     // the queue.
     let left=income-bills-cardPays;
     let room=left-minPocket, friendPays=0;
+    // 3a. 'Savings first' items (a buffer) come before friends, until their
+    // own total reaches upTo.
+    let savings=0;
+    savingsPlanned.filter(s=>s.first).forEach(s=>{
+      const sofar=firstSaved.get(s.key)||0;
+      let want=s.amt; if(s.upTo>0) want=Math.min(want, Math.max(0, s.upTo-sofar));
+      if(want<=0) return;
+      const amt=fcRound(Math.max(0,Math.min(want, room)));
+      room-=amt; savings+=amt; firstSaved.set(s.key, sofar+amt);
+      lines.push({g:'Savings', name:s.name, amt, d:s.d, note:amt<=0?'skipped to keep your minimum':''});
+    });
     const payFriend=f=>{
       let amt=Math.min(f.cap, f.rem);
       // A 'first' friend takes whatever fits (in $50 steps) before anyone else.
@@ -3896,8 +3924,7 @@ function fcSimulate(plan){
     }
 
     // 4. Savings from what's left above the minimum, cut back if it won't fit.
-    let savings=0;
-    savingsPlanned.forEach(s=>{
+    savingsPlanned.filter(s=>!s.first).forEach(s=>{
       const amt=fcRound(Math.max(0,Math.min(s.amt, room)));
       room-=amt; savings+=amt;
       lines.push({g:'Savings', name:s.name, amt, d:s.d,
