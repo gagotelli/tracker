@@ -3859,6 +3859,14 @@ function fc(){
     f.presents130V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (14 Dec 2026): Stanley IceFlow Flip found for $50 on Amazon, so
+  // presents are about $120 (cake ~$70 + bottle $50).
+  if(!f.presents120V1 && Array.isArray(f.oneOffs)){
+    const p=f.oneOffs.find(o=>/^presents/i.test(o.name||''));
+    if(p){ p.amount=120; p.name='Presents (cake + Stanley IceFlow)'; }
+    f.presents120V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
