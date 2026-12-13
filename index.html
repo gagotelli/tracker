@@ -3844,6 +3844,13 @@ function fc(){
     f.pay80V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (14 Dec 2026): $13 of tolls come out of the Up account on 16 Dec
+  // (one-off, no toll schedule).
+  if(!f.tolls13V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.push({name:'Tolls (Up account)',amount:13,date:'2026-12-16'});
+    f.tolls13V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
