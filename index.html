@@ -3867,6 +3867,15 @@ function fc(){
     f.presents120V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (17 Dec 2026): Service NSW renewal notice for the Tesla (EVQ46Y),
+  // $534 due 17 Jan 2027, paid from the 13 Jan pay. That's the 12-month
+  // registration, so the July estimate goes.
+  if(!f.teslaRego534V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/tesla rego/i.test(o.name||''));
+    f.oneOffs.push({name:'Tesla rego (EVQ46Y, due 17 Jan)',amount:534,date:'2027-01-13'});
+    f.teslaRego534V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
