@@ -3876,6 +3876,15 @@ function fc(){
     f.teslaRego534V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (22 Dec 2026): show the charge day on the amaysim bills.
+  if(!f.amaysimDaysV1 && Array.isArray(f.recurring)){
+    f.recurring.forEach(r=>{
+      if(/^amaysim mobile/i.test(r.name||'')) r.name='amaysim mobile (25th)';
+      if(/^amaysim nbn/i.test(r.name||'')) r.name='amaysim nbn (26th)';
+    });
+    f.amaysimDaysV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
