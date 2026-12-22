@@ -3896,6 +3896,13 @@ function fc(){
     f.tonoFirstV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (23 Dec 2026): Toño balance is $1,500 (not $1,100).
+  if(!f.tono1500V1 && Array.isArray(f.friends)){
+    const t=f.friends.find(x=>/^tono/i.test(x.name||''));
+    if(t){ t.cap=1500; if('balance' in t) t.balance=1500; if('amount' in t) t.amount=1500; if('owed' in t) t.owed=1500; }
+    f.tono1500V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
