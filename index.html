@@ -3885,6 +3885,17 @@ function fc(){
     f.amaysimDaysV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (23 Dec 2026): Toño is paid off as soon as possible, ahead of
+  // Rafa. From 30 Dec any spare above the $600 (after the savings buffer from
+  // 24 Feb) goes to Toño first, with no $250 cap, until he's paid.
+  if(!f.tonoFirstV1 && Array.isArray(f.friends)){
+    const t=f.friends.find(x=>/^tono/i.test(x.name||''));
+    const r=f.friends.find(x=>/^rafa/i.test(x.name||''));
+    if(t){ t.first=true; t.cap=1100; t.start='2026-12-30'; }
+    if(r){ r.first=false; }
+    f.tonoFirstV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
