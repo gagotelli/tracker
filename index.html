@@ -3903,6 +3903,31 @@ function fc(){
     f.tono1500V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (26 Dec 2026): first Tesla loan repayment is $800. $100 is already
+  // set aside, so $700 goes in on 30 Dec ($392.35 regular + $307.65 extra).
+  if(!f.carFirst800V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.push({name:'Car loan extra ($800 1st repayment)',amount:307.65,date:'2026-12-30'});
+    f.carFirst800V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // To cover it: Mastercard at minimum on 30 Dec, and the carry to 27 Jan
+  // drops from $100 to $30.
+  if(!f.carFirst800BalV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.push({name:'Mastercard at minimum (≈$170)',amount:-130,date:'2026-12-30'});
+    f.oneOffs.forEach(o=>{
+      if(/^carry to 27 jan/i.test(o.name||'')) o.amount=30;
+      if(/^carried from 30 dec \(for 27 jan\)/i.test(o.name||'')) o.amount=-30;
+    });
+    f.carFirst800BalV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // One-off (26 Dec 2026): Toño gets paid from March (10 Mar), not before.
+  if(!f.tonoMarchV1 && Array.isArray(f.friends)){
+    const t=f.friends.find(x=>/^tono/i.test(x.name||''));
+    if(t) t.start='2027-03-10';
+    f.tonoMarchV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
