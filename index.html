@@ -3943,6 +3943,25 @@ function fc(){
     f.carFirst7847V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (26 Dec 2026): Tesla rego for 6 months ($267) plus NRMA CTP green
+  // slip for 6 months ($388.83), paid 13 Jan (due 17 Jan). Next round due
+  // 17 Jul 2027, paid 14 Jul (same prices assumed).
+  if(!f.tesla6mV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs=f.oneOffs.filter(o=>!/tesla rego|tesla ctp/i.test(o.name||''));
+    f.oneOffs.push({name:'Tesla rego 6 months (EVQ46Y, due 17 Jan)',amount:267,date:'2027-01-13'});
+    f.oneOffs.push({name:'Tesla CTP green slip 6 months (NRMA)',amount:388.83,date:'2027-01-13'});
+    f.oneOffs.push({name:'Tesla rego 6 months (due 17 Jul)',amount:267,date:'2027-07-14'});
+    f.oneOffs.push({name:'Tesla CTP green slip 6 months (est.)',amount:388.83,date:'2027-07-14'});
+    f.tesla6mV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // To cover the July rego: both cards at minimum on 14 Jul.
+  if(!f.julRegoMinV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.push({name:'Mastercard at minimum (≈$170)',amount:-130,date:'2027-07-14'});
+    f.oneOffs.push({name:'Gem at minimum',amount:-130,date:'2027-07-14'});
+    f.julRegoMinV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
