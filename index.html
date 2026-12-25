@@ -4146,6 +4146,13 @@ function fcSimulate(plan){
 
 /* ---------- view ---------- */
 let fcView='next';
+// A payday drops off the Next 6 list 4 days after it lands (Wed pay: gone
+// from Sunday). Past paydays stay under the year and All views.
+const FC_KEEP_DAYS=4;
+function fcNextRows(rows,t){
+  const gone=d=>{ const x=new Date(d); x.setDate(x.getDate()+FC_KEEP_DAYS); return x<=t; };
+  return rows.filter(r=>!gone(r.date)).slice(0,6);
+}
 function fcSetView(v){ fcView=v; renderForecast(); }
 
 const FC_GROUPS=['Bills','One off','Cards','Friends','Savings'];
@@ -4200,7 +4207,7 @@ function renderForecast(){
   document.getElementById('fcViews').innerHTML=views.map(([k,l])=>`<button type="button" class="${fcView===k?'active':''}" onclick="fcSetView('${k}')">${l}</button>`).join('');
 
   let shown=sim.rows;
-  if(fcView==='next'){ const i=Math.max(0,sim.rows.indexOf(current)); shown=sim.rows.slice(i,i+6); }
+  if(fcView==='next') shown=fcNextRows(sim.rows,t);
   else if(fcView!=='all') shown=sim.rows.filter(r=>String(r.date.getFullYear())===fcView);
 
   document.getElementById('fcRows').innerHTML=shown.map(r=>{
@@ -4240,7 +4247,7 @@ function fcCopyText(btn){
   const plan=fc(), sim=fcSimulate(plan), t=today();
   const current=sim.rows.find(r=>r.end>=t);
   let shown=sim.rows;
-  if(fcView==='next'){ const i=Math.max(0,sim.rows.indexOf(current)); shown=sim.rows.slice(i,i+6); }
+  if(fcView==='next') shown=fcNextRows(sim.rows,t);
   else if(fcView!=='all') shown=sim.rows.filter(r=>String(r.date.getFullYear())===fcView);
   const text=shown.map(r=>{
     const head=`📆 ${r.date.getDate()} ${MON[r.date.getMonth()].toUpperCase()} ${r.date.getFullYear()} (in ${money(r.income)})`;
