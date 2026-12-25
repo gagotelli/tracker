@@ -3988,6 +3988,31 @@ function fc(){
     f.janGemMinV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (26 Dec 2026): Toño gets $500 x3 (10 Mar, 7 Apr, 5 May), saved up
+  // with carries between pays. Cards at minimum on 24 Mar (GIO + bike rego).
+  // Rafa starts after Toño, from 19 May.
+  if(!f.tono500V1){
+    if(Array.isArray(f.friends)){
+      const t=f.friends.find(x=>/^tono/i.test(x.name||''));
+      if(t){ t.first=false; t.start='2099-01-01'; }
+      const r=f.friends.find(x=>/^rafa/i.test(x.name||''));
+      if(r) r.start='2027-05-19';
+    }
+    if(Array.isArray(f.oneOffs)){
+      const add=(name,amount,date)=>f.oneOffs.push({name,amount,date});
+      add('🤝 Toño $500 (1 of 3)',500,'2027-03-10');
+      add('🤝 Toño $500 (2 of 3)',500,'2027-04-07');
+      add('🤝 Toño $500 (3 of 3, paid off)',500,'2027-05-05');
+      add('Carry to 10 Mar (Toño)',200,'2027-02-10'); add('Carry to 10 Mar (Toño)',50,'2027-02-24');
+      add('Carried for Toño',-250,'2027-03-10');
+      add('Carry to 24 Mar (GIO)',82,'2027-03-10'); add('Carried for GIO',-82,'2027-03-24');
+      add('Carry to 7 Apr (Toño)',118,'2027-03-10'); add('Carried for Toño',-118,'2027-04-07');
+      add('Carry to 5 May (Toño)',100,'2027-04-21'); add('Carried for Toño',-100,'2027-05-05');
+      add('Mastercard at minimum (≈$170)',-130,'2027-03-24'); add('Gem at minimum',-130,'2027-03-24');
+    }
+    f.tono500V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
