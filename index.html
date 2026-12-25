@@ -3962,6 +3962,32 @@ function fc(){
     f.julRegoMinV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (26 Dec 2026): Tesla 1st repayment is $793.60, charged Sun 3 Jan,
+  // kept aside from the 30 Dec pay. Then fortnightly ≈ $396.80 from 13 Jan.
+  // Zurich car insurance $146.85 on the 2nd of each month. Carry to 13 Jan $50.
+  if(!f.carFirst7936V1){
+    if(Array.isArray(f.recurring)){
+      const r=f.recurring.find(x=>/^car loan/i.test(x.name||''));
+      if(r){ r.amount=396.80; r.date='2026-12-30'; }
+      const ins=f.recurring.find(x=>/car insurance/i.test(x.name||''));
+      if(ins){ ins.name='Zurich car insurance (2nd)'; ins.date='2026-12-02'; }
+    }
+    if(Array.isArray(f.oneOffs)){
+      f.oneOffs.forEach(o=>{
+        if(/^car loan extra/i.test(o.name||'')){ o.name='Car loan extra (3 Jan, total $793.60)'; o.amount=396.80; }
+        if(/^carry to 13 jan/i.test(o.name||'')) o.amount=50;
+        if(/^carried from 30 dec$/i.test(o.name||'')) o.amount=-50;
+      });
+    }
+    f.carFirst7936V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
+  // To cover rego + CTP on 13 Jan: Gem at minimum that pay too.
+  if(!f.janGemMinV1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.push({name:'Gem at minimum',amount:-130,date:'2027-01-13'});
+    f.janGemMinV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
