@@ -3935,6 +3935,14 @@ function fc(){
     f.bupa5180V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (26 Dec 2026): the first Tesla repayment on 30 Dec is $784.70
+  // (one month). $100 already set aside, so $684.70 from this pay
+  // ($392.35 regular + $292.35 extra). Fortnightly $392.35 after that.
+  if(!f.carFirst7847V1 && Array.isArray(f.oneOffs)){
+    f.oneOffs.forEach(o=>{ if(/^car loan extra/i.test(o.name||'')){ o.name='Car loan extra (1st repayment $784.70)'; o.amount=292.35; } });
+    f.carFirst7847V1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
