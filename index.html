@@ -4033,6 +4033,14 @@ function fc(){
     f.carry27Jan70V1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (30 Dec 2026): show the Tesla 1st repayment on its real charge day
+  // (Sun 3 Jan, $793.60 in one line); fortnightly $396.80 from the 13 Jan pay.
+  if(!f.carDatesV1){
+    if(Array.isArray(f.recurring)){ const r=f.recurring.find(x=>/^car loan/i.test(x.name||'')); if(r) r.date='2027-01-13'; }
+    if(Array.isArray(f.oneOffs)) f.oneOffs.forEach(o=>{ if(/^car loan extra/i.test(o.name||'')){ o.name='Car loan 1st repayment'; o.amount=793.60; o.date='2027-01-03'; } });
+    f.carDatesV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
