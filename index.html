@@ -4048,6 +4048,13 @@ function fc(){
     f.qbeWedV1=true;
     setTimeout(()=>saveStore(),0);
   }
+  // One-off (31 Dec 2026): Adobe 60 days free. Skip 3 Jan and 3 Feb, back 3 Mar.
+  if(!f.adobeFreeV1 && Array.isArray(f.recurring)){
+    const a=f.recurring.find(x=>/^adobe/i.test(x.name||''));
+    if(a) a.date='2027-03-03';
+    f.adobeFreeV1=true;
+    setTimeout(()=>saveStore(),0);
+  }
   // One-off (1 Dec 2026): keep the 2 Dec spare in the account for the 16 Dec
   // transfer and stamp duty instead of sending it to the Mastercard.
   if(!f.asideV1 && Array.isArray(f.oneOffs)){
